@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thai Food Menu - ร้านอาหารตามสั่ง</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #fff9e6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .menu-header { background: #ff9f43; color: white; padding: 25px; text-align: center; border-radius: 0 0 30px 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+    
+    .menu-item { 
+      background: white; 
+      border-radius: 12px; 
+      padding: 12px; 
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05); 
+      border-left: 4px solid #ff9f43;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    
+    .item-name { font-size: 1rem; font-weight: 600; color: #333; line-height: 1.2; margin-bottom: 5px; min-height: 2.4em; }
+    .item-desc { font-size: 0.75rem; color: #747d8c; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .item-price { color: #ee5253; font-weight: 800; font-size: 1.1rem; }
+    
+    .qty-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ff9f43; color: #ff9f43; font-weight: bold; background: white; font-size: 1.2rem; line-height: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    .qty-btn:active { background: #ff9f43; color: white; }
+    .qty-count { font-weight: bold; min-width: 25px; text-align: center; }
+    
+    .category-title { margin: 20px 10px 5px; font-weight: 800; color: #576574; font-size: 1.2rem; border-bottom: 2px solid #ff9f43; padding-bottom: 3px; display: inline-block; }
+    
+    .extras-box { background: #fdf2e9; border: 1px dashed #ff9f43; border-radius: 6px; padding: 5px; margin-top: 8px; font-size: 0.8rem; }
+    .extra-option { display: block; margin-bottom: 3px; cursor: pointer; }
+
+    .cart-summary { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); border-radius: 20px 20px 0 0; display: none; z-index: 1050; }
+    
+    /* Cart Details Offcanvas/Modal Style */
+    .cart-details-box { max-height: 300px; overflow-y: auto; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .cart-item-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; font-size: 0.9rem; }
+    .cart-item-info { flex-grow: 1; padding-right: 10px; }
+    .cart-item-extras { font-size: 0.75rem; color: #ee5253; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="menu-header">
+    <h1 class="mb-0">ร้านอาหารตามสั่ง</h1>
+    <p class="mb-0 small">Thai Made-to-Order Food</p>
+    <% if (table !== 'Walk-in') { %>
+      <div class="mt-1 fw-bold opacity-75">โต๊ะ: <%= table %></div>
+    <% } %>
+  </div>
+
+  <div class="container-fluid py-2" style="margin-bottom: 250px;">
+    <% 
+      const categories = [...new Set(menu.map(item => item.category))];
+      categories.forEach(category => {
+    %>
+      <h3 class="category-title"><%= category %></h3>
+      <div class="menu-grid">
+        <% menu.filter(item => item.category === category).forEach(item => { %>
+          <div class="menu-item" id="item-<%= item.id %>">
+            <div>
+              <div class="item-name"><%= item.name %></div>
+              <div class="item-desc"><%= item.description %></div>
+              
+              <div class="extras-box">
+                <label class="extra-option"><input type="checkbox" name="extra-<%= item.id %>" value="15" data-label="พิเศษ"> พิเศษ (+15฿)</label>
+                <label class="extra-option"><input type="checkbox" name="extra-<%= item.id %>" value="5" data-label="ไข่ดาว"> ไข่ดาว (+5฿)</label>
+                <label class="extra-option"><input type="checkbox" name="extra-<%= item.id %>" value="10" data-label="ไข่เจียว"> ไข่เจียว (+10฿)</label>
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <div class="item-price text-nowrap"><%= item.price %> ฿</div>
+              <button class="qty-btn" onclick="addToCart(<%= item.id %>, '<%= item.name %>', <%= item.price %>)">+</button>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% }); %>
+  </div>
+
+  <div id="cart-summary" class="cart-summary">
+    <div class="fw-bold mb-2 border-bottom pb-1 d-flex justify-content-between">
+      <span>รายการที่คุณเลือก (Your Cart):</span>
+      <button class="btn btn-sm btn-link text-danger p-0 text-decoration-none" onclick="cancelOrder()">ยกเลิก (Cancel)</button>
+    </div>
+    
+    <div id="cart-details" class="cart-details-box">
+      <!-- Items will be injected here -->
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div><strong>รวมทั้งสิ้น:</strong></div>
+      <div><span id="cart-total" style="color: #ee5253; font-weight: 800; font-size: 1.4rem;">0 ฿</span></div>
+    </div>
+    <button class="btn btn-warning w-100 py-3 rounded-pill fw-bold text-white shadow" style="background: #ff9f43; border: none; font-size: 1.2rem;" onclick="placeOrder()">ยืนยันสั่งอาหาร (Confirm Order)</button>
+  </div>
+
+  <script>
+    let cart = [];
+    const tableNum = '<%= table %>';
+
+    function addToCart(id, name, basePrice) {
+      const extrasCheckboxes = document.querySelectorAll(`input[name="extra-${id}"]:checked`);
+      let extrasLabel = [];
+      let extrasPrice = 0;
+
+      extrasCheckboxes.forEach(cb => {
+        extrasLabel.push(cb.getAttribute('data-label'));
+        extrasPrice += parseInt(cb.value);
+        cb.checked = false;
+      });
+
+      const finalPrice = basePrice + extrasPrice;
+      
+      // Create a unique key for grouping (name + extras)
+      const extrasKey = extrasLabel.sort().join(',');
+      const existingItem = cart.find(i => i.name === name && i.extrasKey === extrasKey);
+
+      if (existingItem) {
+        existingItem.qty++;
+        existingItem.price += finalPrice;
+      } else {
+        cart.push({
+          id: id + Date.now(),
+          name: name,
+          basePrice: finalPrice,
+          price: finalPrice,
+          extras: extrasLabel,
+          extrasKey: extrasKey,
+          qty: 1
+        });
+      }
+      updateCartUI();
+    }
+
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        cart[index].price = cart[index].basePrice * cart[index].qty;
+      }
+      updateCartUI();
+    }
+
+    function cancelOrder() {
+      if(confirm('ยกเลิกรายการทั้งหมด? (Cancel all items?)')) {
+        cart = [];
+        updateCartUI();
+      }
+    }
+
+    function updateCartUI() {
+      const summary = document.getElementById('cart-summary');
+      const details = document.getElementById('cart-details');
+      const total = document.getElementById('cart-total');
+      
+      summary.style.display = cart.length > 0 ? 'block' : 'none';
+      
+      let html = '';
+      cart.forEach((item, index) => {
+        html += `
+          <div class="cart-item-row">
+            <div class="cart-item-info">
+              <div class="fw-bold">${item.name}</div>
+              ${item.extras.length > 0 ? `<div class="cart-item-extras">+ ${item.extras.join(', ')}</div>` : ''}
+            </div>
+            <div class="d-flex align-items-center">
+              <button class="qty-btn btn-sm" style="width:24px; height:24px; font-size:1rem;" onclick="changeQty(${index}, -1)">-</button>
+              <span class="qty-count mx-2">${item.qty}</span>
+              <button class="qty-btn btn-sm" style="width:24px; height:24px; font-size:1rem;" onclick="changeQty(${index}, 1)">+</button>
+              <div class="ms-3 fw-bold text-nowrap" style="min-width: 50px; text-align: right;">${item.price} ฿</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      details.innerHTML = html;
+      total.innerText = cart.reduce((sum, item) => sum + item.price, 0) + ' ฿';
+    }
+
+    async function placeOrder() {
+      if (cart.length === 0) return;
+      
+      // Flatten cart for server (it expects individual items or aggregated, but let's stick to consistent format)
+      // The server aggregates by name+extras anyway, so sending the qty version is fine if we map it.
+      const orderItems = [];
+      cart.forEach(item => {
+        for(let i=0; i<item.qty; i++) {
+          orderItems.push({ name: item.name, price: item.basePrice, extras: item.extras });
+        }
+      });
+
+      const response = await fetch('/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          table: tableNum,
+          items: orderItems,
+          total: cart.reduce((sum, item) => sum + item.price, 0)
+        })
+      });
+      const result = await response.json();
+      if (result.success) {
+        window.location.href = '/bill/' + tableNum;
+      } else {
+        alert('เกิดข้อผิดพลาดในการสั่งอาหาร');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  { "id": 1, "name": "กระเพราหมูสับ", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Holy Basil with Minced Pork" },
+  { "id": 2, "name": "กระเพราหมูชิ้น", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Holy Basil with Pork Slices" },
+  { "id": 3, "name": "กระเพราไก่", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Holy Basil with Chicken" },
+  { "id": 4, "name": "กระเพราเครื่องในไก่", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Holy Basil with Chicken Entrails" },
+  { "id": 5, "name": "กระเพรารวม", "price": 50, "category": "เมนูอาหาร (Made-to-order)", "description": "Holy Basil Mixed Meat" },
+  { "id": 6, "name": "สุกี้หมู", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Pork Sukiyaki (Soup/Dry)" },
+  { "id": 7, "name": "สุกี้รวม", "price": 50, "category": "เมนูอาหาร (Made-to-order)", "description": "Mixed Sukiyaki (Soup/Dry)" },
+  { "id": 8, "name": "ผัดซีอิ๊ว", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Stir-fried Soy Sauce Noodles" },
+  { "id": 9, "name": "ยำรวม", "price": 50, "category": "เมนูอาหาร (Made-to-order)", "description": "Spicy Mixed Salad" },
+  { "id": 10, "name": "ต้มยำทะเล", "price": 50, "category": "เมนูอาหาร (Made-to-order)", "description": "Spicy Seafood Soup (Tom Yum)" },
+  { "id": 11, "name": "ราดหน้าหมู", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Pork Gravy Noodles" },
+  { "id": 12, "name": "ราดหน้าทะเล", "price": 50, "category": "เมนูอาหาร (Made-to-order)", "description": "Seafood Gravy Noodles" },
+  { "id": 13, "name": "ข้าวไข่เจียว", "price": 35, "category": "เมนูอาหาร (Made-to-order)", "description": "Omelet on Rice" },
+  { "id": 14, "name": "ข้าวผัดหมู", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Pork Fried Rice" },
+  { "id": 15, "name": "ข้าวผัดทะเล", "price": 50, "category": "เมนูอาหาร (Made-to-order)", "description": "Seafood Fried Rice" },
+  { "id": 16, "name": "ไข่เจียวหมูสับ", "price": 40, "category": "เมนูอาหาร (Made-to-order)", "description": "Omelet with Minced Pork on Rice" }
+]

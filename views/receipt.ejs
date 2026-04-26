@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สรุปรายการสั่งอาหาร - TABLE <%= table %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #fff9e6; font-family: 'Segoe UI', sans-serif; min-height: 100vh; padding: 20px 0; }
+    .receipt-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; margin: 40px auto; border-top: 15px solid #ff9f43; position: relative; }
+    .success-icon { width: 70px; height: 70px; background: #2ed573; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: -65px auto 20px; border: 5px solid #fff9e6; }
+    .receipt-header { text-align: center; margin-bottom: 25px; border-bottom: 2px dashed #eee; padding-bottom: 15px; }
+    .item-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.1rem; }
+    .item-extras { font-size: 0.9rem; color: #ee5253; margin-top: -5px; margin-bottom: 10px; }
+    .total-row { border-top: 2px solid #333; margin-top: 20px; padding-top: 15px; font-size: 1.4rem; font-weight: 800; display: flex; justify-content: space-between; }
+    .table-tag { background: #ff9f43; color: white; padding: 5px 15px; border-radius: 15px; font-weight: bold; font-size: 0.9rem; }
+    
+    .payment-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; }
+    .payment-btn { padding: 12px; border-radius: 12px; font-weight: bold; width: 48%; transition: 0.3s; }
+    .btn-cash { border: 2px solid #2ed573; color: #2ed573; background: white; }
+    .btn-cash.active { background: #2ed573; color: white; }
+    .btn-qr { border: 2px solid #1e90ff; color: #1e90ff; background: white; }
+    .btn-qr.active { background: #1e90ff; color: white; }
+    
+    .qr-display { margin-top: 20px; display: none; }
+    
+    /* QR Image Pulse Animation */
+    @keyframes pulse-border { 0% { box-shadow: 0 0 0 0px rgba(30, 144, 255, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(30, 144, 255, 0); } 100% { box-shadow: 0 0 0 0px rgba(30, 144, 255, 0); } }
+    .qr-container { display: inline-block; position: relative; margin-top: 10px; }
+    .qr-image { width: 100%; max-width: 250px; border: 5px solid #eee; border-radius: 10px; animation: pulse-border 2s infinite; }
+    .save-hint { font-size: 0.75rem; color: #1e90ff; font-weight: bold; margin-top: 10px; display: block; }
+
+    .cash-display { margin-top: 20px; display: none; color: #2ed573; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="receipt-card">
+      <div class="success-icon">✓</div>
+      <div class="receipt-header">
+        <h3 class="mb-1">สรุปรายการสั่งอาหาร</h3>
+        <p class="text-muted small mb-2">แสดงรายการทั้งหมดที่ยังไม่ชำระเงิน</p>
+        <span class="table-tag">โต๊ะ (Table): <%= table %></span>
+      </div>
+
+      <div class="receipt-body">
+        <div class="fw-bold mb-3">รายการอาหารที่สั่งทั้งหมด:</div>
+        <% orders.forEach(order => { %>
+          <% order.items.forEach(item => { %>
+            <div class="item-row">
+              <span>• <%= item.name %></span>
+              <span><%= item.price %> ฿</span>
+            </div>
+            <% if (item.extras && item.extras.length > 0) { %>
+              <div class="item-extras">+ <%= item.extras.join(', ') %></div>
+            <% } %>
+          <% }); %>
+        <% }); %>
+
+        <div class="total-row">
+          <span>ยอดรวมทั้งสิ้น:</span>
+          <span style="color: #ee5253;"><%= total %> ฿</span>
+        </div>
+      </div>
+
+      <div class="payment-section">
+        <div class="fw-bold mb-3">เลือกวิธีชำระเงิน (Select Payment):</div>
+        <div class="d-flex justify-content-between">
+          <button id="pay-cash-btn" class="btn payment-btn btn-cash" onclick="selectPayment('cash')">💵 Cash (เงินสด)</button>
+          <button id="pay-qr-btn" class="btn payment-btn btn-qr" onclick="selectPayment('qr')">📲 Scan QR</button>
+        </div>
+
+        <div id="cash-info" class="cash-display">
+          <p>กรุณาเตรียมเงินสดจ่ายที่โต๊ะ<br>(Please pay cash at your table)</p>
+        </div>
+
+        <div id="qr-info" class="qr-display">
+          <% if(paymentQrExists) { %>
+            <div class="qr-container">
+              <img src="/payment-qr.png?t=<%= Date.now() %>" class="qr-image" alt="Payment QR">
+              <span class="save-hint">กดค้างที่รูปเพื่อบันทึก<br>(Long press image to save)</span>
+            </div>
+            <p class="small text-muted mt-3">ชำระเงินแล้วแจ้งพนักงานได้เลยครับ<br>(Inform staff after payment)</p>
+          <% } else { %>
+            <p class="text-danger small mt-2">QR Code not uploaded by vendor yet.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="/?table=<%= table %>" class="btn btn-outline-warning rounded-pill px-4">สั่งเพิ่ม (Order More)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="readyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 20px;">
+        <div class="modal-body text-center p-5">
+          <div class="display-1 text-success mb-3">🥘</div>
+          <h2 class="fw-bold mb-3">อาหารเสร็จแล้ว!</h2>
+          <p class="fs-5"></p>
+          <button type="button" class="btn btn-success btn-lg rounded-pill px-5 mt-3" data-bs-dismiss="modal">ตกลง (OK)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const tableNum = '<%= table %>';
+    let notifiedItems = [];
+    <% orders.forEach(order => { %>
+      <% order.items.forEach(item => { %>
+        <% if(item.status === 'done') { %>
+          notifiedItems.push('<%= item.name %><%= item.extras ? "|" + item.extras.sort().join(",") : "" %>');
+        <% } %>
+      <% }); %>
+    <% }); %>
+
+    async function selectPayment(method) {
+      document.getElementById('pay-cash-btn').classList.remove('active');
+      document.getElementById('pay-qr-btn').classList.remove('active');
+      document.getElementById('cash-info').style.display = 'none';
+      document.getElementById('qr-info').style.display = 'none';
+
+      if(method === 'cash') {
+        document.getElementById('pay-cash-btn').classList.add('active');
+        document.getElementById('cash-info').style.display = 'block';
+      } else {
+        document.getElementById('pay-qr-btn').classList.add('active');
+        document.getElementById('qr-info').style.display = 'block';
+      }
+
+      await fetch('/order/payment-method', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: tableNum, method })
+      });
+    }
+
+    const savedMethod = '<%= paymentMethod %>';
+    if(savedMethod !== 'unselected') {
+      selectPayment(savedMethod);
+    }
+
+    const readyModal = new bootstrap.Modal(document.getElementById('readyModal'));
+    const modalBody = document.querySelector('#readyModal .modal-body p');
+
+    setInterval(async () => {
+      try {
+        const response = await fetch('/order-status-table/' + tableNum);
+        const data = await response.json();
+        let newlyDoneItems = [];
+        data.items.forEach(item => {
+          if (item.status === 'done') {
+            const itemKey = item.name + (item.extras ? '|' + item.extras.sort().join(',') : '');
+            const countInNotified = notifiedItems.filter(k => k === itemKey).length;
+            const countInCurrentDone = data.items.filter(i => {
+               const k = i.name + (i.extras ? '|' + i.extras.sort().join(',') : '');
+               return i.status === 'done' && k === itemKey;
+            }).length;
+            if (countInCurrentDone > countInNotified) {
+              newlyDoneItems.push(item);
+              notifiedItems.push(itemKey);
+            }
+          }
+        });
+        if (newlyDoneItems.length > 0) {
+          let itemsText = newlyDoneItems.map(i => {
+            const extras = (i.extras && i.extras.length > 0) ? ` (${i.extras.join(', ')})` : '';
+            return `<strong>${i.name}${extras}</strong>`;
+          }).join(', ');
+          modalBody.innerHTML = `รายการ: ${itemsText}<br>เสร็จเรียบร้อยแล้วและกำลังไปที่โต๊ะ<br>Your food is ready and being served!`;
+          readyModal.show();
+        }
+      } catch (err) {}
+    }, 4000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>No Pending Orders - TABLE <%= table %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #fff9e6; font-family: 'Segoe UI', sans-serif; height: 100vh; display: flex; align-items: center; }
+    .empty-card { background: white; border-radius: 20px; padding: 40px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 400px; margin: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="empty-card">
+      <div class="display-1 mb-3">🍽️</div>
+      <h3>ไม่มีรายการค้างชำระ</h3>
+      <p class="text-muted">No pending orders for Table <%= table %></p>
+      <a href="/?table=<%= table %>" class="btn btn-warning rounded-pill px-5 py-2 mt-3 fw-bold text-white" style="background: #ff9f43; border: none;">สั่งอาหาร (Order Now)</a>
+    </div>
+  </div>
+</body>
+</html>
